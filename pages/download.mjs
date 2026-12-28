@@ -1,19 +1,17 @@
-// Download page. The version, file names and "What's new" entries come from
-// the app's GitHub releases (data/releases.json); site.js keeps them current.
-import { VERSION, WINDOWS_FILE, ANDROID_FILE, LATEST, RELEASES, ISSUES, CONTACT, RELEASE_DATA } from '../constants.mjs';
+// Download page for the split public release channels. The all-in-one
+// release notes remain a historical feed, not current download metadata.
+import { RELEASES, CONTACT, RELEASE_DATA } from '../constants.mjs';
 import { icon, eyebrow, pill, checkList, esc, inEnglish, releaseDate, rel } from '../ui.mjs';
-
-const winFile = rel('windows-file', WINDOWS_FILE, 'code', 'code-hl');
-const TV_INSTALLER_GUIDE = 'https://github.com/Beelzebub2/starlit/blob/Dev/tv-installer/README.md';
+import { DESKTOP, DESKTOP_DOWNLOAD, MOBILE_DOWNLOAD, TV_PREVIEWS } from '../platforms.mjs';
 
 const copy = {
   en: {
     meta: {
       title: 'Download Starlit for Windows, Android and Linux',
-      description: `Get Starlit ${VERSION} for Windows, Android and Linux. The Samsung Tizen and LG webOS TV Installer is in development and not yet a stable download.`,
+      description: 'Download the free Starlit media player for Windows, Linux or Android from its official GitHub releases. Android TV, Samsung Tizen and LG webOS have separate developer previews.',
     },
-    kicker: `Latest release · ${rel('version', VERSION)}`, title: 'Get Starlit.',
-    lede: 'Free and open source under GPL-3.0. Windows, Android and Linux installers come from the same GitHub release, with checksums for every package.',
+    kicker: 'Official downloads', title: 'Get Starlit.',
+    lede: 'Free and open source under GPL-3.0. Windows and Linux share the desktop release. Android has its own release. Each links to its packages and SHA-256 checksums on GitHub.',
     available: 'Available', notYet: 'Not yet', opens: 'Opens the latest release on GitHub',
     win: { name: 'Windows', req: 'Windows 10 and 11, 64-bit', cta: 'Download for Windows',
       points: ['Starlit’s own installer. No administrator rights needed.', 'Updates in the app, each checked against its SHA-256 checksum.', 'Your settings, profiles and library are kept when you update.'] },
@@ -24,28 +22,28 @@ const copy = {
     others: [['iPhone and iPad', 'The code exists, but no build has been released or tested.'], ['Mac', 'No Mac app is available.']],
     tv: {
       title: 'Starlit for your TV.',
-      description: 'The Starlit TV Installer is a Windows tool for Samsung Tizen and LG webOS. Pair with your TV in Developer Mode and install the matching Starlit TV package.',
-      status: 'In development · No stable TV download yet',
+      description: 'For Samsung Tizen and LG webOS, use the matching developer preview package and the TV Installer in Developer Mode. Android TV and Google TV use a separate preview APK.',
+      status: 'Developer previews · No stable TV download yet',
       samsung: { name: 'Samsung Tizen', detail: 'Developer Mode and a signed WGT package. Initial playback and update tests passed on Tizen 5.0; wider TV support is still being checked.' },
       lg: { name: 'LG webOS', detail: 'Developer Mode and an IPK package. Builds and package checks pass, but installation on real LG hardware still needs testing.' },
-      guide: 'Read the TV Installer setup guide',
+      guide: 'See the official TV preview releases',
       note: 'The TV Installer and TV apps are not in stable releases yet. The Windows, Android and Linux downloads above are for those devices, not for a television.',
     },
     install: { title: 'Installing takes a minute.', win: 'On Windows', android: 'On Android', linux: 'On Linux',
-      winSteps: [`Download ${winFile} from the latest release.`, 'Run it. Starlit installs for your Windows user and lets you choose the folder and shortcuts.', 'Open Starlit, add your sources, and you’re set. It checks for updates at startup, every six hours, and from Settings → About.'],
+      winSteps: ['Download the Windows x64 .exe from the latest desktop release.', 'Run it. Starlit installs for your Windows user and lets you choose the folder and shortcuts.', 'Open Starlit, add your sources, and you’re set. It checks for updates at startup, every six hours, and from Settings → About.'],
       androidSteps: ['On your phone, download the APK for its processor. If you’re not sure, it’s <code class="code-hl">arm64-v8a</code>. Older 32-bit phones use <code class="code-hl">armeabi-v7a</code>.', 'Open it and allow your browser or file manager to install apps when Android asks.', 'Sign in or continue as a guest. To use it as a remote, open Settings → PC controller.'],
       linuxSteps: ['Open the latest GitHub release and choose <code>.deb</code> for Debian/Ubuntu, <code>.rpm</code> for RPM-based distributions, <code>.AppImage</code> for portable use or <code>.flatpak</code> for Flatpak.', 'Install the selected package with your package manager, or mark the AppImage executable and launch it. Flatpak bundles installed from GitHub need manual updates.', 'Use <code>SHA256SUMS.txt</code> to verify the download. The player uses X11/XWayland; native playback on representative Linux desktops has not yet been field-tested.'] },
     // The entries themselves come from the GitHub release notes (data/releases.json).
-    news: { title: 'What’s new', all: 'Every release note on GitHub', latest: 'Latest', notes: 'Release notes', note: '' },
+    news: { title: 'Earlier all-in-one releases', all: 'Archived release notes on GitHub', latest: 'Archive', notes: 'Release notes', note: '' },
     verify: { title: 'Check what you downloaded.',
       body: 'Each release includes <code class="code-hl">SHA256SUMS.txt</code>. Compare your file’s hash with the one listed there. The Windows updater does this for you automatically.',
       label: 'PowerShell', other: 'On other systems:' },
-    faq: { title: 'Questions', more: `Something else? <a class="inline-link" href="${ISSUES}">Open an issue</a> or write to <a class="inline-link" href="mailto:${CONTACT}">${CONTACT}</a>.`, items: [
+    faq: { title: 'Questions', more: `Something else? <a class="inline-link" href="${DESKTOP}/issues">Open an issue</a> or write to <a class="inline-link" href="mailto:${CONTACT}">${CONTACT}</a>.`, items: [
       ['Does Starlit cost anything?', 'No. Starlit is free and open source under the GPL-3.0 licence, and its code is on GitHub.'],
       ['Does it come with shows and films?', 'No. Starlit is a client. It shows metadata and plays media from the add-ons, plugins and sources you install, and it’s meant for content you own or are otherwise allowed to access. It doesn’t host, store or distribute media.'],
       ['Do I need an account?', 'No. Guest mode keeps everything on the device. Create a free account to sync between your PC and phone, or to use account-connected phone remote features; email registrations must be verified. You can bring guest data into an account later.'],
       ['Is there an iPhone or Mac version?', 'Not yet. The project contains iOS code, but there’s no released or tested build for iPhone, iPad or Mac. This page will say so when there is.'],
-      ['Windows or my antivirus warned me about the installer. Is it safe?', `The installer isn’t signed with a publisher certificate yet, so Windows SmartScreen may warn that it doesn’t recognise it. Download it only from the <a class="inline-link" href="${RELEASES}">GitHub releases</a> and compare its hash with <code>SHA256SUMS.txt</code> from the same release. Microsoft Defender flagged 1.11.0 because of the background scripts it ran; 1.11.1 removed them. If your antivirus flags a newer version, please tell us.`],
+      ['Windows or my antivirus warned me about the installer. Is it safe?', `The installer isn’t signed with a publisher certificate yet, so Windows SmartScreen may warn that it doesn’t recognise it. Download it only from the <a class="inline-link" href="${DESKTOP_DOWNLOAD}">desktop release</a> and compare its hash with <code>SHA256SUMS.txt</code> from the same release. Microsoft Defender flagged 1.11.0 because of the background scripts it ran; 1.11.1 removed them. If your antivirus flags a newer version, please tell us.`],
       ['Windows Firewall asked about Starlit. What should I pick?', 'Allow private networks if you want to use your phone as a remote. If you cancelled the prompt, the Connect phone window can add Starlit’s rules for you after one administrator approval; if Windows created a rule that blocks Starlit, remove it in Windows Defender Firewall’s settings. Public networks stay blocked either way.'],
       ['Is Starlit the same as Nuvio?', 'Starlit is based on Nuvio Desktop by Tapframe and friends and shares code with Nuvio Mobile, but it’s a separate build maintained by Beelzebub2. Please report Starlit problems here, not to the Nuvio team. Nuvio accounts don’t carry over.'],
       ['I used Nuvio Native. Do I start over?', 'No. Starlit was called Nuvio Native up to version 1.0.14, and updating keeps your settings, profiles and library.'],
@@ -55,10 +53,10 @@ const copy = {
   pt: {
     meta: {
       title: 'Transferir o Starlit para Windows, Android e Linux',
-      description: `Obtém o Starlit ${VERSION} para Windows, Android e Linux. O TV Installer para Samsung Tizen e LG webOS está em desenvolvimento e ainda não tem transferência estável.`,
+      description: 'Transfere o leitor multimédia Starlit gratuitamente para Windows, Linux ou Android a partir do GitHub oficial. Android TV, Samsung Tizen e LG webOS têm versões de teste separadas.',
     },
-    kicker: `Versão mais recente · ${rel('version', VERSION)}`, title: 'Obtém o Starlit.',
-    lede: 'Gratuito e de código aberto sob a GPL-3.0. Os instaladores para Windows, Android e Linux vêm da mesma versão no GitHub, com somas de verificação para cada pacote.',
+    kicker: 'Transferências oficiais', title: 'Obtém o Starlit.',
+    lede: 'Gratuito e de código aberto sob a GPL-3.0. Windows e Linux partilham a versão para computador. O Android tem uma versão própria. Cada ligação leva aos pacotes e às respetivas somas SHA-256 no GitHub.',
     available: 'Disponível', notYet: 'Ainda não', opens: 'Abre a versão mais recente no GitHub',
     win: { name: 'Windows', req: 'Windows 10 e 11, 64 bits', cta: 'Transferir para Windows',
       points: ['Instalador próprio do Starlit. Não precisa de direitos de administrador.', 'Atualizações na aplicação, cada uma verificada com a respetiva soma SHA-256.', 'As definições, os perfis e a biblioteca mantêm-se quando atualizas.'] },
@@ -69,28 +67,28 @@ const copy = {
     others: [['iPhone e iPad', 'O código existe, mas nenhuma versão foi publicada nem testada.'], ['Mac', 'Não existe uma aplicação para Mac.']],
     tv: {
       title: 'Starlit na tua televisão.',
-      description: 'O Starlit TV Installer é uma ferramenta para Windows destinada a televisores Samsung Tizen e LG webOS. Emparelha com a TV no Modo de programador e instala o pacote Starlit adequado.',
-      status: 'Em desenvolvimento · Ainda sem transferência estável para TV',
+      description: 'Para Samsung Tizen e LG webOS, usa o pacote de teste correspondente e o TV Installer no Modo de programador. O Android TV e o Google TV usam um APK de teste separado.',
+      status: 'Versões de teste · Ainda sem transferência estável para TV',
       samsung: { name: 'Samsung Tizen', detail: 'Modo de programador e pacote WGT assinado. Os primeiros testes de reprodução e atualização passaram no Tizen 5.0; a compatibilidade com outras TVs ainda está a ser verificada.' },
       lg: { name: 'LG webOS', detail: 'Modo de programador e pacote IPK. A compilação e a validação do pacote passaram, mas a instalação numa TV LG real ainda não foi testada.' },
-      guide: 'Consultar o guia do TV Installer',
+      guide: 'Consultar as versões de teste oficiais para TV',
       note: 'O TV Installer e as aplicações para TV ainda não fazem parte das versões estáveis. As transferências para Windows, Android e Linux acima não se destinam a televisores.',
     },
     install: { title: 'Instalar demora um minuto.', win: 'No Windows', android: 'No Android', linux: 'No Linux',
-      winSteps: [`Transfere ${winFile} da versão mais recente.`, 'Executa-o. O Starlit instala-se para o teu utilizador do Windows e deixa-te escolher a pasta e os atalhos.', 'Abre o Starlit, adiciona as tuas fontes e está feito. Procura atualizações ao iniciar, a cada seis horas e em Definições → Acerca.'],
+      winSteps: ['Transfere o ficheiro .exe para Windows x64 da versão mais recente para computador.', 'Executa-o. O Starlit instala-se para o teu utilizador do Windows e deixa-te escolher a pasta e os atalhos.', 'Abre o Starlit, adiciona as tuas fontes e está feito. Procura atualizações ao iniciar, a cada seis horas e em Definições → Acerca.'],
       androidSteps: ['No telemóvel, transfere o APK para o respetivo processador. Se não tiveres a certeza, é o <code class="code-hl">arm64-v8a</code>. Os telemóveis mais antigos de 32 bits usam o <code class="code-hl">armeabi-v7a</code>.', 'Abre-o e autoriza o navegador ou o gestor de ficheiros a instalar aplicações quando o Android pedir.', 'Inicia sessão ou continua como convidado. Para o usares como comando, abre Definições → Controlar PC.'],
       linuxSteps: ['Abre a versão mais recente no GitHub e escolhe <code>.deb</code> para Debian/Ubuntu, <code>.rpm</code> para distribuições RPM, <code>.AppImage</code> para uso portátil ou <code>.flatpak</code> para Flatpak.', 'Instala o pacote com o gestor da tua distribuição, ou marca o AppImage como executável e abre-o. Os pacotes Flatpak transferidos do GitHub exigem atualizações manuais.', 'Confirma a transferência com <code>SHA256SUMS.txt</code>. O leitor usa X11/XWayland; a reprodução nativa ainda não foi validada em computadores Linux reais.'] },
-    news: { title: 'Novidades', all: 'Todas as notas de versão no GitHub', latest: 'Mais recente', notes: 'Notas de versão',
+    news: { title: 'Versões unificadas anteriores', all: 'Notas de versão arquivadas no GitHub', latest: 'Arquivo', notes: 'Notas de versão',
       note: 'As notas de versão são publicadas em inglês, tal como no GitHub.' },
     verify: { title: 'Verifica o que transferiste.',
       body: 'Cada versão inclui o ficheiro <code class="code-hl">SHA256SUMS.txt</code>. Compara a soma do teu ficheiro com a que lá aparece. O atualizador do Windows faz isto por ti automaticamente.',
       label: 'PowerShell', other: 'Noutros sistemas:' },
-    faq: { title: 'Perguntas', more: `Outra coisa? <a class="inline-link" href="${ISSUES}">Abre um issue</a> ou escreve para <a class="inline-link" href="mailto:${CONTACT}">${CONTACT}</a>.`, items: [
+    faq: { title: 'Perguntas', more: `Outra coisa? <a class="inline-link" href="${DESKTOP}/issues">Abre um issue</a> ou escreve para <a class="inline-link" href="mailto:${CONTACT}">${CONTACT}</a>.`, items: [
       ['O Starlit custa alguma coisa?', 'Não. O Starlit é gratuito e de código aberto sob a licença GPL-3.0, e o código está no GitHub.'],
       ['Inclui séries e filmes?', 'Não. O Starlit é um cliente. Mostra metadados e reproduz conteúdos a partir dos addons, plugins e fontes que instalas, e destina-se a conteúdos que te pertencem ou a que tens autorização para aceder. Não aloja, guarda nem distribui conteúdos multimédia.'],
       ['Preciso de uma conta?', 'Não. O modo convidado guarda tudo no dispositivo. Cria uma conta gratuita para sincronizar entre o PC e o telemóvel ou usar as funções do comando associadas à conta; os registos por e-mail exigem confirmação. Podes levar os dados de convidado para a conta mais tarde.'],
       ['Há uma versão para iPhone ou Mac?', 'Ainda não. O projeto tem código para iOS, mas não existe nenhuma versão publicada nem testada para iPhone, iPad ou Mac. Esta página dirá quando houver.'],
-      ['O Windows ou o antivírus avisou-me sobre o instalador. É seguro?', `O instalador ainda não está assinado com um certificado de editor, por isso o SmartScreen do Windows pode avisar que não o reconhece. Transfere-o só das <a class="inline-link" href="${RELEASES}">versões no GitHub</a> e compara a soma com o <code>SHA256SUMS.txt</code> da mesma versão. O Microsoft Defender assinalou a 1.11.0 por causa dos scripts que corria em segundo plano; a 1.11.1 retirou-os. Se o teu antivírus assinalar uma versão mais recente, avisa-nos.`],
+      ['O Windows ou o antivírus avisou-me sobre o instalador. É seguro?', `O instalador ainda não está assinado com um certificado de editor, por isso o SmartScreen do Windows pode avisar que não o reconhece. Transfere-o só das <a class="inline-link" href="${DESKTOP_DOWNLOAD}">versões para computador no GitHub</a> e compara a soma com o <code>SHA256SUMS.txt</code> da mesma versão. O Microsoft Defender assinalou a 1.11.0 por causa dos scripts que corria em segundo plano; a 1.11.1 retirou-os. Se o teu antivírus assinalar uma versão mais recente, avisa-nos.`],
       ['A Firewall do Windows perguntou sobre o Starlit. O que escolho?', 'Permite as redes privadas se quiseres usar o telemóvel como comando. Se cancelaste o aviso, a janela Ligar telemóvel pode adicionar as regras do Starlit por ti depois de uma aprovação de administrador; se o Windows criou uma regra que bloqueia o Starlit, remove-a nas definições da Firewall do Windows Defender. As redes públicas ficam bloqueadas em qualquer caso.'],
       ['O Starlit é o mesmo que o Nuvio?', 'O Starlit baseia-se no Nuvio Desktop, da Tapframe e amigos, e partilha código com o Nuvio Mobile, mas é uma versão à parte mantida por Beelzebub2. Comunica-nos os problemas do Starlit a nós e não à equipa do Nuvio. As contas Nuvio não passam para o Starlit.'],
       ['Usava o Nuvio Native. Tenho de começar do zero?', 'Não. O Starlit chamava-se Nuvio Native até à versão 1.0.14, e atualizar mantém as definições, os perfis e a biblioteca.'],
@@ -103,15 +101,15 @@ export const ids = { en: { news: 'whats-new' }, pt: { news: 'novidades' } };
 
 export function render(lang) {
   const c = copy[lang];
-  const platform = (p, ic, fileKey, file, cls, btnCls) => `
+  const platform = (p, ic, channel, cls, btnCls) => `
 <article class="platform ${cls}">
   <div class="platform-top">${icon(ic, 44, 'i-thin')}${pill('ok', c.available)}</div>
   <h2 class="t-plat">${p.name}</h2>
   <p class="platform-req">${p.req}</p>
   ${checkList(p.points, 'mt-24')}
   <span class="m-spacer"></span>
-  <a class="btn btn-lg btn-block ${btnCls}" href="${LATEST}">${icon('download', 20)}${p.cta}</a>
-  <p class="platform-file">${rel(fileKey, file, 'span', 'mono')}<span class="vh"> · </span><span class="platform-opens">${c.opens}</span></p>
+  <a class="btn btn-lg btn-block ${btnCls}" href="${channel}">${icon('download', 20)}${p.cta}</a>
+  <p class="platform-file"><span class="platform-opens">${c.opens}</span></p>
 </article>`;
 
   const stepsList = (title, items) => `<div>
@@ -150,9 +148,9 @@ export function render(lang) {
       <p class="lede">${c.lede}</p>
     </div>
     <div class="grid cols-3 gap-20 mt-56">
-      ${platform(c.win, 'monitor', 'windows-file', WINDOWS_FILE, 'platform-win', 'btn-accent')}
-      ${platform(c.android, 'phone', 'android-file', ANDROID_FILE, 'platform-android', 'btn-ghost')}
-      ${platform(c.linux, 'monitor', 'version', VERSION, 'platform-linux', 'btn-ghost')}
+      ${platform(c.win, 'monitor', DESKTOP_DOWNLOAD, 'platform-win', 'btn-accent')}
+      ${platform(c.android, 'phone', MOBILE_DOWNLOAD, 'platform-android', 'btn-ghost')}
+      ${platform(c.linux, 'monitor', DESKTOP_DOWNLOAD, 'platform-linux', 'btn-ghost')}
     </div>
     <div class="cells cells-2 others mt-20">${c.others.map(([t, b]) => `
       <div class="cell other"><span class="other-text"><b>${t}</b><span>${b}</span></span>${pill('no', c.notYet, 'pill-plain')}</div>`).join('')}
@@ -167,7 +165,7 @@ export function render(lang) {
         <h2 id="tv-installer-title" class="t-l">${c.tv.title}</h2>
         <p class="body-m mt-18">${c.tv.description}</p>
         <p class="tv-install-status">${c.tv.status}</p>
-        <a class="arrow-link mt-26" href="${TV_INSTALLER_GUIDE}" rel="noopener noreferrer">${c.tv.guide}${icon('arrowRight', 16)}</a>
+        <a class="arrow-link mt-26" href="${TV_PREVIEWS}" rel="noopener noreferrer">${c.tv.guide}${icon('arrowRight', 16)}</a>
       </div>
       <div class="tv-install-devices">
         <div><h3>${c.tv.samsung.name}</h3><p>${c.tv.samsung.detail}</p></div>
@@ -209,8 +207,8 @@ export function render(lang) {
     </div>
     <div class="code-card">
       <p class="code-card-head"><span>${c.verify.label}</span><span class="mono">Windows</span></p>
-      <pre><code>Get-FileHash .\\${rel('windows-file', WINDOWS_FILE)} -Algorithm SHA256</code></pre>
-      <p class="code-card-foot">${c.verify.other} <code class="code-hl">sha256sum ${rel('android-file', ANDROID_FILE)}</code></p>
+      <pre><code>Get-FileHash .\\Starlit-Windows-x64-*.exe -Algorithm SHA256</code></pre>
+      <p class="code-card-foot">${c.verify.other} <code class="code-hl">sha256sum Starlit-Android-*.apk</code></p>
     </div>
   </div>
 </section>
