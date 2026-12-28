@@ -82,10 +82,24 @@ Without JavaScript, or in browsers without these features, links are ordinary
 page loads (with a CSS View Transition in browsers that support cross-document
 transitions) and the release data is the snapshot from the last build.
 
-### Release data
+### Search and platform downloads
 
-The version, file names, homepage shipping log and download page's "What's
-new" come from the app's GitHub releases, not from hand-written copy:
+The English and European Portuguese homepages describe Starlit as a free media
+player for your own authorised sources. The visible homepage hero carries
+HTML `SoftwareApplication` microdata; no extra script or CSP exception is
+needed. Canonical and language links are generated from the existing route
+map. The account area is not included in the public sitemap.
+
+`platforms.mjs` lists the official desktop, mobile and TV repositories. Download
+buttons follow each platform’s release channel rather than an old version. TV
+packages are developer previews, not stable app-store releases. The older
+all-in-one changelog described below is preserved as an archive; it is not the
+current version of any standalone app.
+
+### Historical release data
+
+The homepage and download-page archive use the all-in-one app’s GitHub
+release notes, not hand-written summaries:
 
 - `tools/releases.mjs` summarises each release note (its `###` sections and
   their `- **Title:** text` bullets, skipping "Validation…" sections).
