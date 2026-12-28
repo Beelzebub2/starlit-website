@@ -4,26 +4,26 @@
 // empty sandbox profile against a local demo catalog: the titles, artwork and
 // descriptions are made up, and no streaming source appears. See
 // tools/screenshots/README.md. Feature claims follow the Starlit README and
-// release notes; re-check them after each release. The version, "New" pill
-// and shipping log come from the GitHub releases and site.js keeps them current.
+// release notes; re-check them after each release. The shipping log preserves the
+// history of the archived all-in-one GitHub releases.
 //
 // Everything that moves is CSS (assets/site.css): the public CSP forbids
 // inline styles and scripts, and the page must work with no JavaScript.
-import { VERSION, LATEST_RELEASE, RELEASE_DATA } from '../constants.mjs';
-import { icon, pill, markImg, esc, inEnglish, rel, asset } from '../ui.mjs';
+import { ORIGIN, RELEASE_DATA } from '../constants.mjs';
+import { icon, pill, markImg, esc, inEnglish, asset } from '../ui.mjs';
 
 const copy = {
   en: {
     meta: {
-      title: 'Starlit: anime and TV on your PC, run from your phone',
+      title: 'Starlit: free, open-source media player for anime and TV',
       description: 'Starlit is a free, open-source anime and TV app for Windows, Linux x86_64 and Android, with a phone remote, Airing Now schedules, offline downloads and optional account sync.',
     },
-    news: 'New',
-    title: 'Every show you follow, <span class="hl">in one sky.</span>',
-    lede: 'A free, open-source app for anime and TV on Windows, Linux and Android. Your add-ons, a player built on mpv, offline downloads and one library that follows you everywhere.',
+    news: 'Downloads', channels: 'Desktop, mobile and TV previews',
+    title: 'Starlit, your <span class="hl">anime and TV player.</span>',
+    lede: 'Play anime and TV from your own authorised sources on Windows, Linux and Android. Starlit is free and open source: add your own add-ons, track episodes and download them for offline viewing. No shows are included.',
     ctaWin: 'Download for Windows', ctaAll: 'All platforms',
-    metaLine: `v${rel('version', VERSION)} · Windows 10 &amp; 11 · Linux x86_64 · Android 7.0+ · GPL-3.0`,
-    tvLink: 'Samsung and LG TVs: meet the TV Installer (in development)',
+    metaLine: `Windows 10 &amp; 11 · Linux x86_64 · Android 7.0+ · GPL-3.0`,
+    tvLink: 'Android TV, Samsung and LG: see the developer previews',
     logo: 'The Starlit logo: a play button holding a four-point star',
     demo: 'Real Starlit screens, shown with made-up demo titles.',
     shots: {
@@ -76,16 +76,16 @@ const copy = {
     account: { kicker: 'Account', title: 'Start on the PC. Finish on the phone.',
       body: 'Sign in with email, a passkey or Google, and your library, history and resume points follow you between devices. Email sign-ups ask you to verify your email first. Prefer no account? Continue without one and keep everything on the device.',
       cta: 'Open your account', shot: 'signin' },
-    status: { kicker: 'Platforms', title: 'Where Starlit runs today', as: `Status as of release ${rel('version', VERSION)}`,
-      available: 'Available', beta: 'Beta', notYet: 'Not yet', items: [
+    status: { kicker: 'Platforms', title: 'Where Starlit runs today', as: 'Desktop and mobile are released separately.',
+      available: 'Available', beta: 'Beta', preview: 'Preview', notYet: 'Not yet', items: [
         ['ok', 'monitor', 'Windows 10 &amp; 11', 'Own installer, no admin rights, verified in-app updates.'],
         ['ok', 'phone', 'Android 7.0 and later', 'Signed APKs with every release on GitHub.'],
         ['ok', 'terminal', 'Linux x86_64', 'DEB, RPM, AppImage and Flatpak. X11/XWayland; device playback validation still pending.'],
-        ['ok', 'tv', 'Android TV', 'A TV build made for the remote, in every release.'],
+        ['preview', 'tv', 'Android TV / Google TV', 'Developer preview APK on GitHub, separate from the phone app. Not a Google Play release.'],
         ['beta', 'bluetooth', 'Phone remote over Bluetooth', 'Windows PC and Android phone, no shared network needed.'],
-        ['no', 'tv', 'Samsung Tizen &amp; LG webOS', 'The Windows TV Installer is in development. No stable TV download yet.'],
+        ['preview', 'tv', 'Samsung Tizen &amp; LG webOS', 'Developer preview packages on GitHub. Not stable TV releases.'],
       ] },
-    log: { label: 'Recent releases', title: 'Shipping log', all: 'All notes' },
+    log: { label: 'Archive', title: 'Earlier all-in-one releases', all: 'All notes' },
     get: { title: 'Bring every show into one sky.',
       body: 'Free, open source and yours to keep. Starlit is a client: you bring the add-ons and sources you’re allowed to use. It doesn’t host or sell any media.',
       win: ['Windows', 'Installer · 10 &amp; 11, 64-bit'], android: ['Android', 'APK · Android 7.0+'], linux: ['Linux', 'x86_64 · DEB, RPM, AppImage, Flatpak'] },
@@ -93,15 +93,15 @@ const copy = {
 
   pt: {
     meta: {
-      title: 'Starlit: anime e séries no PC, comandados pelo telemóvel',
+      title: 'Starlit: leitor multimédia gratuito e de código aberto para anime e séries',
       description: 'O Starlit é uma aplicação gratuita e de código aberto de anime e séries para Windows, Linux x86_64 e Android, com comando pelo telemóvel, Airing Now, transferências offline e sincronização opcional.',
     },
-    news: 'Novo',
-    title: 'Todas as tuas séries, <span class="hl">no mesmo céu.</span>',
-    lede: 'Uma aplicação gratuita e de código aberto de anime e séries para Windows, Linux e Android. Os teus addons, um leitor baseado no mpv, transferências offline e uma biblioteca que te acompanha para todo o lado.',
+    news: 'Transferências', channels: 'Computadores, telemóveis e versões de teste para TV',
+    title: 'Starlit, o teu <span class="hl">leitor de anime e séries.</span>',
+    lede: 'Vê anime e séries das tuas fontes autorizadas no Windows, Linux e Android. O Starlit é gratuito e de código aberto: adiciona os teus addons, acompanha os episódios e transfere-os para ver sem ligação. Não inclui conteúdos.',
     ctaWin: 'Transferir para Windows', ctaAll: 'Todas as plataformas',
-    metaLine: `v${rel('version', VERSION)} · Windows 10 e 11 · Linux x86_64 · Android 7.0+ · GPL-3.0`,
-    tvLink: 'TVs Samsung e LG: conhece o TV Installer (em desenvolvimento)',
+    metaLine: `Windows 10 e 11 · Linux x86_64 · Android 7.0+ · GPL-3.0`,
+    tvLink: 'Android TV, Samsung e LG: consulta as versões de teste',
     logo: 'O logótipo do Starlit: um botão de reprodução com uma estrela de quatro pontas',
     demo: 'Ecrãs reais do Starlit, com títulos de demonstração fictícios.',
     shots: {
@@ -154,16 +154,16 @@ const copy = {
     account: { kicker: 'Conta', title: 'Começa no PC. Acaba no telemóvel.',
       body: 'Inicia sessão com e-mail, chave de acesso ou Google, e a biblioteca, o histórico e os pontos de retoma acompanham-te entre dispositivos. Ao criares conta por e-mail, confirma o teu e-mail antes de sincronizar. Preferes não ter conta? Continua sem conta e guarda tudo no dispositivo.',
       cta: 'Abrir a tua conta', shot: 'signin' },
-    status: { kicker: 'Plataformas', title: 'Onde o Starlit funciona hoje', as: `Estado na versão ${rel('version', VERSION)}`,
-      available: 'Disponível', beta: 'Beta', notYet: 'Ainda não', items: [
+    status: { kicker: 'Plataformas', title: 'Onde o Starlit funciona hoje', as: 'As versões para computador e telemóvel são publicadas em separado.',
+      available: 'Disponível', beta: 'Beta', preview: 'Teste', notYet: 'Ainda não', items: [
         ['ok', 'monitor', 'Windows 10 e 11', 'Instalador próprio, sem direitos de administrador, atualizações verificadas na aplicação.'],
         ['ok', 'phone', 'Android 7.0 ou posterior', 'APK assinados em cada versão no GitHub.'],
         ['ok', 'terminal', 'Linux x86_64', 'DEB, RPM, AppImage e Flatpak. X11/XWayland; a reprodução em equipamentos reais ainda não foi validada.'],
-        ['ok', 'tv', 'Android TV', 'Uma versão para TV feita para o comando, em cada versão.'],
+        ['preview', 'tv', 'Android TV / Google TV', 'APK de teste no GitHub, separado do APK para telemóvel. Não é uma versão da Google Play.'],
         ['beta', 'bluetooth', 'Comando por Bluetooth', 'PC com Windows e telemóvel Android, sem precisar de rede partilhada.'],
-        ['no', 'tv', 'Samsung Tizen e LG webOS', 'O TV Installer para Windows está em desenvolvimento. Ainda não há transferência estável para TV.'],
+        ['preview', 'tv', 'Samsung Tizen e LG webOS', 'Pacotes de teste no GitHub. Ainda não são versões estáveis para TV.'],
       ] },
-    log: { label: 'Versões recentes', title: 'Registo de versões', all: 'Todas as notas' },
+    log: { label: 'Arquivo', title: 'Versões unificadas anteriores', all: 'Todas as notas' },
     get: { title: 'Traz todas as tuas séries para o mesmo céu.',
       body: 'Gratuito, de código aberto e teu. O Starlit é um cliente: tu trazes os addons e as fontes que podes usar. Não aloja nem vende conteúdos multimédia.',
       win: ['Windows', 'Instalador · 10 e 11, 64 bits'], android: ['Android', 'APK · Android 7.0+'], linux: ['Linux', 'x86_64 · DEB, RPM, AppImage, Flatpak'] },
@@ -231,7 +231,7 @@ const bullet = `<svg class="sp-bullet" viewBox="-7 -7 14 14" width="14" height="
 
 export function render(lang, { r, pageIds, account }) {
   const c = copy[lang], id = ids[lang], s = c.shots;
-  const statusLabel = { ok: c.status.available, beta: c.status.beta, no: c.status.notYet };
+  const statusLabel = { ok: c.status.available, beta: c.status.beta, preview: c.status.preview, no: c.status.notYet };
   const news = `${r.download}#${pageIds.download.news}`;
   // Old feature-page addresses land on these sections (LEGACY_REDIRECTS):
   // the player feature, the extras (PC remote, Airing Now, offline) and the account.
@@ -255,13 +255,18 @@ export function render(lang, { r, pageIds, account }) {
 
   return `
 <div class="scroll-progress" aria-hidden="true"></div>
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title" itemscope itemtype="https://schema.org/SoftwareApplication" itemid="${ORIGIN}/#app">
+  <meta itemprop="name" content="Starlit">
+  <meta itemprop="applicationCategory" content="MultimediaApplication">
+  <meta itemprop="isAccessibleForFree" content="true">
+  ${['Windows', 'Linux', 'Android'].map(os => `<meta itemprop="operatingSystem" content="${os}">`).join('')}
+  <link itemprop="url" href="${ORIGIN}${r.home}">
   <div class="wrap hero-inner">
     ${heroMark(c.logo)}
-    <a class="news-pill hero-rise hr-1" href="${news}"><span class="news-tag">${c.news.toUpperCase()} ${rel('version', LATEST_RELEASE.version)}</span><span${inEnglish(lang)} data-rel="headline">${esc(LATEST_RELEASE.headline)}</span>${icon('arrowRight', 14)}</a>
+    <a class="news-pill hero-rise hr-1" href="${r.download}"><span class="news-tag">${c.news.toUpperCase()}</span><span>${c.channels}</span>${icon('arrowRight', 14)}</a>
     <h1 id="hero-title" class="t-hero hero-rise hr-2">${c.title}</h1>
-    <p class="lede hero-lede hero-rise hr-3">${c.lede}</p>
-    <p class="cta-row hero-cta hero-rise hr-4"><a class="btn btn-accent btn-lg" href="${r.download}">${icon('download', 20)}${c.ctaWin}</a><a class="btn btn-ghost btn-lg" href="#${id.platforms}">${c.ctaAll}</a></p>
+    <p class="lede hero-lede hero-rise hr-3" itemprop="description">${c.lede}</p>
+    <p class="cta-row hero-cta hero-rise hr-4"><a class="btn btn-accent btn-lg" itemprop="downloadUrl" href="${r.download}">${icon('download', 20)}${c.ctaWin}</a><a class="btn btn-ghost btn-lg" href="#${id.platforms}">${c.ctaAll}</a></p>
     <p class="meta-line hero-rise hr-5">${c.metaLine}</p>
     <p class="hero-rise hr-5"><a class="arrow-link tv-link" href="${r.download}#tv-installer">${c.tvLink}${icon('arrowRight', 16)}</a></p>
   </div>
@@ -326,7 +331,7 @@ ${c.features.list.map(feature).join('')}
     </div>
     <div class="platforms-grid mt-40">
       <ul class="plat-list" role="list">${c.status.items.map(([kind, ic, title, body]) => `
-        <li class="plat reveal">${icon(ic, 24, 'plat-icon')}<div class="plat-text"><h3>${title}</h3><p>${body}</p></div>${pill(kind, statusLabel[kind])}</li>`).join('')}
+        <li class="plat reveal">${icon(ic, 24, 'plat-icon')}<div class="plat-text"><h3>${title}</h3><p>${body}</p></div>${pill(kind === 'preview' ? 'beta' : kind, statusLabel[kind])}</li>`).join('')}
       </ul>
       <aside class="log reveal" aria-label="${c.log.label}">
         <p class="log-head"><span class="label-mono">${c.log.title}</span><a href="${news}">${c.log.all}</a></p>
