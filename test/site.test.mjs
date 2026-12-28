@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { en, pt, routes, CONTACT } from '../content.mjs';
-import { KEYS, PRODUCT, DOCS, VERSION, WINDOWS_FILE, ANDROID_FILE, LATEST, PUBLIC_CSP, RELEASE_DATA, LEGACY_REDIRECTS } from '../constants.mjs';
+import { KEYS, PRODUCT, DOCS, VERSION, PUBLIC_CSP, RELEASE_DATA, LEGACY_REDIRECTS } from '../constants.mjs';
 
 const buildDir = new URL('../dist/', import.meta.url);
 const read = path => readFileSync(new URL(path, buildDir), 'utf8');
@@ -18,7 +18,7 @@ const OWN_SCRIPT = /^<script src="\/assets\/site\.js\?v=[0-9a-f]{10}" defer><\/s
 const scriptTags = html => [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>|<script\b[^>]*>/gi)].map(m => m[0]);
 
 test('TV installer is discoverable without advertising an unverified release', () => {
-  const guide = 'https://github.com/Beelzebub2/starlit/blob/Dev/tv-installer/README.md';
+  const guide = 'https://github.com/starlit-tv/starlit-tv/releases';
   for (const lang of ['en', 'pt']) {
     const home = read(fileFor(routes[lang].home));
     const download = read(fileFor(routes[lang].download));
@@ -26,7 +26,7 @@ test('TV installer is discoverable without advertising an unverified release', (
     assert.match(home, /Samsung Tizen/);
     assert.match(home, /LG webOS/);
     assert.ok(download.includes('id="tv-installer"'), 'TV Installer section on ' + lang);
-    assert.ok(download.includes('href="' + guide + '"'), 'Development setup guide on ' + lang);
+    assert.ok(download.includes('href="' + guide + '"'), 'Developer preview releases on ' + lang);
     assert.match(download, /Samsung Tizen/);
     assert.match(download, /LG webOS/);
     assert.match(download, /TV Installer/);
@@ -52,6 +52,24 @@ test('Both localisations cover the home and download pages and the six policy pa
     assert.equal(scripts.length, 1, 'One script per page: ' + route);
     assert.match(scripts[0], OWN_SCRIPT, 'Only the site’s own deferred script: ' + route);
     assert.doesNotMatch(html, /cloudflaredomainrrm@gmail\.com/);
+  }
+});
+
+test('The app entity describes the visible player, locales and stable download channels without script', () => {
+  for (const { key, lang, html } of allPages()) {
+    if (key !== 'home') {
+      assert.doesNotMatch(html, /itemtype="https:\/\/schema\.org\/SoftwareApplication"/);
+      continue;
+    }
+    const hero = html.match(/<section class="hero"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero?.includes(`itemtype="https://schema.org/SoftwareApplication" itemid="${ORIGIN}/#app"`));
+    assert.match(hero, /itemprop="name" content="Starlit"/);
+    assert.match(hero, /itemprop="isAccessibleForFree" content="true"/);
+    assert.deepEqual([...hero.matchAll(/itemprop="operatingSystem" content="([^"]+)"/g)].map(m => m[1]), ['Windows', 'Linux', 'Android']);
+    assert.ok(hero.includes(`itemprop="url" href="${ORIGIN}${routes[lang].home}"`));
+    assert.ok(hero.includes(`itemprop="downloadUrl" href="${routes[lang].download}"`));
+    assert.match(hero, /itemprop="description">[^<]*(No shows are included|Não inclui conteúdos)/);
+    assert.doesNotMatch(hero, /aggregateRating|ratingValue|softwareVersion/);
   }
 });
 
@@ -242,8 +260,9 @@ test('Download buttons open the latest release and versions come from the releas
   assert.equal(VERSION, RELEASE_DATA.releases[0].version);
   for (const lang of ['en', 'pt']) {
     const html = read(fileFor(routes[lang].download));
-    assert.ok(html.includes(WINDOWS_FILE) && html.includes(ANDROID_FILE), 'File names on ' + lang);
-    assert.equal([...html.matchAll(new RegExp(`class="btn btn-lg btn-block[^"]*" href="${LATEST}"`, 'g'))].length, 3, 'Download buttons on ' + lang);
+    const channels = [...html.matchAll(/class="btn btn-lg btn-block[^"]*" href="([^"]+)"/g)].map(m => m[1]);
+    const expected = name => `https://github.com/starlit-tv/starlit-${name}/releases/latest`;
+    assert.deepEqual(channels, ['desktop', 'mobile', 'desktop'].map(expected), 'Release channels on ' + lang);
     const text = strip(html);
     assert.match(text, /Linux x86_64/, 'Linux download option on ' + lang);
     for (const format of ['.deb', '.rpm', '.AppImage', '.flatpak']) assert.ok(html.includes(format), 'Missing Linux format ' + format + ' on ' + lang);
@@ -254,7 +273,7 @@ test('Download buttons open the latest release and versions come from the releas
   }
   for (const { route, html } of allPages()) {
     for (const [tag, href] of html.matchAll(/<a\b[^>]*href="(https:\/\/github\.com\/[^"]+)"[^>]*>/g)) {
-      assert.match(href, /^https:\/\/github\.com\/(Beelzebub2\/(?:nuvio-native|starlit)|NuvioMedia\/NuvioDesktop)(\/|$)/, 'Unexpected GitHub link on ' + route);
+      assert.match(href, /^https:\/\/github\.com\/(Beelzebub2\/(?:nuvio-native|starlit)|NuvioMedia\/NuvioDesktop|starlit-tv\/starlit-(?:desktop|mobile|tv))(\/|$)/, 'Unexpected GitHub link on ' + route);
       assert.doesNotMatch(href, /\/releases\/download\//, 'Pinned download link on ' + route);
       // Links to one release's notes are fine in the changelog, never as a download.
       if (/\/releases\/tag\//.test(href)) assert.match(tag, /class="release-link"/, 'Pinned release link on ' + route);
@@ -262,7 +281,7 @@ test('Download buttons open the latest release and versions come from the releas
   }
 });
 
-test('The changelog and shipping log are the latest GitHub releases', () => {
+test('The archive and shipping log preserve the all-in-one release history', () => {
   const [latest, ...older] = RELEASE_DATA.releases;
   for (const lang of ['en', 'pt']) {
     const download = read(fileFor(routes[lang].download));
@@ -276,7 +295,7 @@ test('The changelog and shipping log are the latest GitHub releases', () => {
     const log = home.slice(home.indexOf('<ol class="log-list"'), home.indexOf('</ol>', home.indexOf('<ol class="log-list"')));
     assert.deepEqual([...log.matchAll(/data-rel-field="version">([^<]+)</g)].map(m => m[1]),
       RELEASE_DATA.releases.slice(0, 3).map(r => r.version), 'Shipping log on ' + lang);
-    assert.ok(home.includes(`data-rel="headline">${escapeHtml(latest.headline)}<`), 'New pill headline on ' + lang);
+    assert.match(home, /Earlier all-in-one releases|Versões unificadas anteriores/);
     // Release notes are in English; Portuguese pages say so.
     if (lang === 'pt') {
       assert.match(news, /<div class="notes notes-3" lang="en"/);
