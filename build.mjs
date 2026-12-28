@@ -2,8 +2,9 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { en, pt } from './content.mjs';
-import { ORIGIN, CONTACT, UPDATED, UPDATED_PT, routes, KEYS, PRODUCT, DOCS, REPO, RELEASES,
-  ISSUES, NUVIO, LICENSE_URL, VERSION, RELEASE_DATA, PUBLIC_CSP, LEGACY_REDIRECTS } from './constants.mjs';
+import { ORIGIN, CONTACT, UPDATED, UPDATED_PT, routes, KEYS, PRODUCT, DOCS,
+  NUVIO, VERSION, RELEASE_DATA, PUBLIC_CSP, LEGACY_REDIRECTS } from './constants.mjs';
+import { DESKTOP, MOBILE } from './platforms.mjs';
 import { hash, asset, markImg } from './ui.mjs';
 import * as home from './pages/home.mjs';
 import * as download from './pages/download.mjs';
@@ -23,16 +24,16 @@ const ui = {
   en: {
     htmlLang:'en', ogLocale:'en_GB', other:'pt', otherLang:'pt-PT', otherShort:'PT', otherName:'Português',
     skip:'Skip to content', mainNav:'Main', home:'Starlit home',
-    nav:{ features:'Features', platforms:'Platforms', news:'What’s new', download:'Download' },
+    nav:{ features:'Features', platforms:'Platforms', news:'Release history', download:'Download' },
     labels:{ home:'Home', privacy:'Privacy policy', terms:'Terms of use', cookies:'Cookies and storage',
       delete:'Delete account', contact:'Contact and support', legal:'Legal information' },
     onThisPage:'On this page', documents:'Policies and help', updated:'Last updated:',
     readOther:'Ler em português', backToTop:'Back to top',
     ogAlt:'The Starlit logo, a play button holding a four-point star, on a night sky',
     footer:{
-      about:`Anime and TV for Windows and Android. Based on <a href="${NUVIO}">Nuvio</a> by Tapframe and friends, and maintained by Beelzebub2. Not an official Nuvio release.`,
+      about:`Anime and TV for Windows, Linux and Android. Based on <a href="${NUVIO}">Nuvio</a> by Tapframe and friends, and maintained by Beelzebub2. Not an official Nuvio release.`,
       product:'Product', project:'Project', legal:'Legal',
-      projectLinks:[[RELEASES, 'Release notes'], [REPO, 'Source code'], [ISSUES, 'Report a problem'], [LICENSE_URL, 'GPL-3.0 licence']],
+      projectLinks:[[DESKTOP, 'Desktop source code'], [MOBILE, 'Android source code'], [DESKTOP + '/issues', 'Report a desktop problem'], [DESKTOP + '/blob/Dev/LICENSE', 'GPL-3.0 licence']],
       legalLinks:{ privacy:'Privacy', terms:'Terms', cookies:'Cookies', delete:'Delete account', contact:'Contact', legal:'Legal information' },
       client:'Starlit is a client. It plays media from add-ons and sources you install, and it doesn’t host, store or distribute media. It isn’t affiliated with any add-on, catalogue, tracking service or content provider.',
     },
@@ -43,16 +44,16 @@ const ui = {
   pt: {
     htmlLang:'pt-PT', ogLocale:'pt_PT', other:'en', otherLang:'en', otherShort:'EN', otherName:'English',
     skip:'Saltar para o conteúdo', mainNav:'Principal', home:'Início do Starlit',
-    nav:{ features:'Funcionalidades', platforms:'Plataformas', news:'Novidades', download:'Transferir' },
+    nav:{ features:'Funcionalidades', platforms:'Plataformas', news:'Histórico de versões', download:'Transferir' },
     labels:{ home:'Início', privacy:'Política de privacidade', terms:'Termos de utilização', cookies:'Cookies e armazenamento',
       delete:'Apagar conta', contact:'Contacto e suporte', legal:'Informações legais' },
     onThisPage:'Nesta página', documents:'Políticas e ajuda', updated:'Última atualização:',
     readOther:'Read in English', backToTop:'Voltar ao início',
     ogAlt:'O logótipo do Starlit, um botão de reprodução com uma estrela de quatro pontas, num céu noturno',
     footer:{
-      about:`Anime e séries para Windows e Android. Baseado no <a href="${NUVIO}">Nuvio</a>, da Tapframe e amigos, e mantido por Beelzebub2. Não é uma versão oficial do Nuvio.`,
+      about:`Anime e séries para Windows, Linux e Android. Baseado no <a href="${NUVIO}">Nuvio</a>, da Tapframe e amigos, e mantido por Beelzebub2. Não é uma versão oficial do Nuvio.`,
       product:'Produto', project:'Projeto', legal:'Legal',
-      projectLinks:[[RELEASES, 'Notas de versão'], [REPO, 'Código-fonte'], [ISSUES, 'Comunicar um problema'], [LICENSE_URL, 'Licença GPL-3.0']],
+      projectLinks:[[DESKTOP, 'Código-fonte para computador'], [MOBILE, 'Código-fonte para Android'], [DESKTOP + '/issues', 'Comunicar um problema no computador'], [DESKTOP + '/blob/Dev/LICENSE', 'Licença GPL-3.0']],
       legalLinks:{ privacy:'Privacidade', terms:'Termos', cookies:'Cookies', delete:'Apagar conta', contact:'Contacto', legal:'Informações legais' },
       client:'O Starlit é um cliente. Reproduz conteúdos a partir dos addons e fontes que instalas e não aloja, guarda nem distribui conteúdos multimédia. Não tem ligação a qualquer addon, catálogo, serviço de acompanhamento ou fornecedor de conteúdos.',
     },
@@ -145,7 +146,7 @@ function header(lang, key, otherPath) {
     <div class="header-actions">
       ${accountLinksAvailable ? `<a class="nav-account" href="/account?tab=overview">${t.accountNav}</a>` : ''}
       <a class="lang-switch" href="${otherPath}" hreflang="${t.otherLang}" lang="${t.otherLang}"><span aria-hidden="true">${t.otherShort}</span><span class="vh">${t.otherName}</span></a>
-      <a class="nav-gh" href="${REPO}">GitHub</a>
+      <a class="nav-gh" href="${DESKTOP}">GitHub</a>
       <a class="btn btn-accent btn-sm" href="${r.download}"${current('download')}>${t.nav.download}</a>
     </div>
   </div>
